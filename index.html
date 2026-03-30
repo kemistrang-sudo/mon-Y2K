@@ -372,7 +372,17 @@ body {
   background:#fff0f8;
 }
 .home-nav-tile .tile-icon { font-size:2rem; display:block; margin-bottom:4px; }
+<section id="sect-gallery" class="section">
+  <div class="gallery-toolbar">
+    <h3>My Photo Album 📸</h3>
+    
+    <input type="file" id="photo-upload-input" style="display:none;" accept="image/*" onchange="handlePhotoUpload(this)">
+    <button type="button" class="y2k-btn purple" onclick="document.getElementById('photo-upload-input').click()">Upload New Memory ✨</button>
+  </div>
 
+  <div class="gallery-grid" id="gallery-container">
+    </div>
+</section>
 /* ====== BEDROOM ====== */
 .room-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 
@@ -407,7 +417,25 @@ body {
   50%{box-shadow:0 0 0 4px #fff, 0 0 0 7px #ff69b4, 4px 4px 20px rgba(255,20,147,0.5)}
 }
 .avatar-frame img { width:100%;height:100%;object-fit:cover;border-radius:50%; }
-.profile-name {
+.<section id="sect-magazine" class="section">
+  <div class="mag-header">
+    <div class="mag-icon">📖</div>
+    <div>
+      <h2>Her Digital Magazine</h2>
+      <p>Latest trends, diary entries, and secret thoughts...</p>
+    </div>
+  </div>
+
+  <div class="diary-card" style="margin-bottom:20px; border-style:dashed; border-color:#ffb6c1;">
+    <h3 style="font-family:'Fredoka One'; color:#c71585; margin-bottom:10px;">New Entry ✨</h3>
+    <input type="text" id="mag-input-title" placeholder="Article Title..." style="width:100%; padding:8px; margin-bottom:8px; border:2px solid #ffb6c1; border-radius:3px;">
+    <textarea id="mag-input-content" placeholder="What's on your mind?" style="width:100%; height:80px; padding:8px; margin-bottom:8px; border:2px solid #ffb6c1; border-radius:3px; font-family:'Comic Neue';"></textarea>
+    <button class="y2k-btn" onclick="publishArticle()">Publish to Magazine 💖</button>
+  </div>
+
+  <div class="mag-grid" id="mag-container">
+    </div>
+</section>profile-name {
   font-family:'Lilita One',cursive;
   font-size:1.6rem; color:#c71585;
 }
@@ -1731,6 +1759,89 @@ window.addEventListener('load',()=>{
   updateHC();
 });
 function updateHC(){ document.getElementById('heart-count').textContent='💗 '+likeCount+' likes'; }
+</script>
+  <script>
+//Initialisation au chargement de la page
+window.addEventListener('load', () => {
+  loadSavedData();
+});
+
+function loadSavedData() {
+  displayArticles();
+  displayPhotos();
+}
+
+// --- GESTION DES ARTICLES ---
+function publishArticle() {
+  const title = document.getElementById('mag-input-title').value;
+  const content = document.getElementById('mag-input-content').value;
+
+  if (!title || !content) return notify("Please fill both fields! ✨");
+
+  // Récupérer les anciens articles
+  const articles = JSON.parse(localStorage.getItem('userArticles')) || [];
+  
+  // Ajouter le nouveau
+  articles.push({
+    title: title,
+    content: content,
+    date: new Date().toLocaleDateString(),
+    id: Date.now()
+  });
+
+  // Sauvegarder et Afficher
+  localStorage.setItem('userArticles', JSON.stringify(articles));
+  document.getElementById('mag-input-title').value = '';
+  document.getElementById('mag-input-content').value = '';
+  
+  displayArticles();
+  notify("Article saved forever! 💖");
+}
+
+function displayArticles() {
+  const container = document.getElementById('mag-container');
+  const articles = JSON.parse(localStorage.getItem('userArticles')) || [];
+  
+  container.innerHTML = articles.map(art => `
+    <div class="mag-card">
+      <div class="mag-card-body">
+        <span class="mag-card-badge">Diary</span>
+        <h3>${art.title}</h3>
+        <p>${art.content}</p>
+        <span class="open-link">${art.date}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// --- GESTION DES PHOTOS ---
+function handlePhotoUpload(input) {
+  const file = input.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const base64Image = e.target.result;
+      const photos = JSON.parse(localStorage.getItem('userPhotos')) || [];
+      photos.push(base64Image);
+      localStorage.setItem('userPhotos', JSON.stringify(photos));
+      displayPhotos();
+      notify("Photo added to album! 📸");
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function displayPhotos() {
+  const container = document.getElementById('gallery-container');
+  const photos = JSON.parse(localStorage.getItem('userPhotos')) || [];
+  
+  container.innerHTML = photos.map(img => `
+    <div class="polaroid">
+      <div class="pol-img"><img src="${img}"></div>
+      <div class="pol-label">✨ Memory ✨</div>
+    </div>
+  `).join('');
+}
 </script>
 </body>
 </html>
